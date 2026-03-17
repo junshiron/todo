@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TODO</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 48px 16px;
+      color: #1a1a2e;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 24px;
+      color: #1a1a2e;
+    }
+
+    h1 span {
+      color: #6c63ff;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .input-row input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+
+    .input-row input:focus {
+      border-color: #6c63ff;
+    }
+
+    .input-row button {
+      padding: 12px 20px;
+      background: #6c63ff;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 22px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      line-height: 1;
+    }
+
+    .input-row button:hover { background: #574fd6; }
+    .input-row button:active { transform: scale(0.95); }
+
+    .filters {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 16px;
+    }
+
+    .filters button {
+      flex: 1;
+      padding: 8px;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      color: #64748b;
+      transition: all 0.15s;
+    }
+
+    .filters button.active {
+      border-color: #6c63ff;
+      color: #6c63ff;
+      background: #f0eeff;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      transition: opacity 0.2s, transform 0.2s;
+      animation: slideIn 0.2s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .item.done { opacity: 0.5; }
+
+    .check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #d1d5db;
+      background: #fff;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .item.done .check {
+      background: #6c63ff;
+      border-color: #6c63ff;
+    }
+
+    .check::after {
+      content: '';
+      width: 6px;
+      height: 10px;
+      border: 2px solid #fff;
+      border-top: none;
+      border-left: none;
+      transform: rotate(45deg) translateY(-1px);
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .item.done .check::after { opacity: 1; }
+
+    .text {
+      flex: 1;
+      font-size: 15px;
+      word-break: break-word;
+      transition: text-decoration 0.15s;
+    }
+
+    .item.done .text {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    .del {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #cbd5e1;
+      font-size: 18px;
+      line-height: 1;
+      padding: 4px;
+      border-radius: 6px;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .del:hover { color: #ef4444; background: #fff0f0; }
+
+    .empty {
+      text-align: center;
+      color: #94a3b8;
+      padding: 40px 0;
+      font-size: 15px;
+    }
+
+    .footer {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
+    .clear-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #94a3b8;
+      font-size: 13px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .clear-btn:hover { color: #ef4444; background: #fff0f0; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <h1>TODO<span>.</span></h1>
+
+  <div class="input-row">
+    <input id="inp" type="text" placeholder="新しいタスクを入力..." autofocus>
+    <button id="addBtn" title="追加">+</button>
+  </div>
+
+  <div class="filters">
+    <button data-filter="all" class="active">すべて</button>
+    <button data-filter="active">未完了</button>
+    <button data-filter="done">完了済み</button>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <div class="footer">
+    <span id="count"></span>
+    <button class="clear-btn" id="clearBtn">完了済みを削除</button>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'todos_v1';
+
+  let todos = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  let filter = 'all';
+
+  const inp     = document.getElementById('inp');
+  const list    = document.getElementById('list');
+  const count   = document.getElementById('count');
+  const clearBtn = document.getElementById('clearBtn');
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+  }
+
+  function visible() {
+    if (filter === 'active') return todos.filter(t => !t.done);
+    if (filter === 'done')   return todos.filter(t =>  t.done);
+    return todos;
+  }
+
+  function render() {
+    const items = visible();
+    list.innerHTML = '';
+
+    if (items.length === 0) {
+      list.innerHTML = '<div class="empty">タスクがありません</div>';
+    } else {
+      items.forEach(todo => {
+        const div = document.createElement('div');
+        div.className = 'item' + (todo.done ? ' done' : '');
+
+        const check = document.createElement('button');
+        check.className = 'check';
+        check.title = todo.done ? '未完了に戻す' : '完了にする';
+        check.addEventListener('click', () => toggle(todo.id));
+
+        const text = document.createElement('span');
+        text.className = 'text';
+        text.textContent = todo.text;
+
+        const del = document.createElement('button');
+        del.className = 'del';
+        del.title = '削除';
+        del.textContent = '×';
+        del.addEventListener('click', () => remove(todo.id));
+
+        div.appendChild(check);
+        div.appendChild(text);
+        div.appendChild(del);
+        list.appendChild(div);
+      });
+    }
+
+    const active = todos.filter(t => !t.done).length;
+    count.textContent = `残り ${active} 件`;
+    clearBtn.style.display = todos.some(t => t.done) ? '' : 'none';
+  }
+
+  function add() {
+    const text = inp.value.trim();
+    if (!text) return;
+    todos.unshift({ id: Date.now(), text, done: false });
+    inp.value = '';
+    save();
+    render();
+  }
+
+  function toggle(id) {
+    const t = todos.find(t => t.id === id);
+    if (t) t.done = !t.done;
+    save();
+    render();
+  }
+
+  function remove(id) {
+    todos = todos.filter(t => t.id !== id);
+    save();
+    render();
+  }
+
+  document.getElementById('addBtn').addEventListener('click', add);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
+
+  document.querySelectorAll('.filters button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      filter = btn.dataset.filter;
+      document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    });
+  });
+
+  clearBtn.addEventListener('click', () => {
+    todos = todos.filter(t => !t.done);
+    save();
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>
